@@ -312,22 +312,13 @@ body{padding-bottom:60px}
 </style>
 <script>
 {
-  // Estrellas animadas dentro del juego (o dibujadas si falta el archivo)
+  // Estrellas animadas dentro del juego
   cv.style.background = "url('estrellas.webp') 0 0 / 25% auto";
-  const s = new Image();
-  s.onerror = () => cv.style.background =
-    'radial-gradient(#fff 1px,transparent 2px) 0 0/47px 53px, radial-gradient(#fff8 1px,transparent 2px) 19px 23px/31px 37px, #08080f';
-  s.src = 'estrellas.webp';
   const rect = box;
   box = (color, x, y, w, h) => {
     if (color === '#1e1e28') g.clearRect(x, y, w, h);
     else rect(color, x, y, w, h);
   };
-
-  // Gato emoji si falta gato.gif
-  const img = document.querySelector('#egg img');
-  const emoji = () => img.outerHTML = '<div style="font-size:150px">🐈</div>';
-  if (img.complete && !img.naturalWidth) emoji(); else img.onerror = emoji;
 }
 </script>
 <!-- MULTIJUGADOR ONLINE -->
@@ -415,5 +406,6 @@ body{padding-bottom:60px}
   };
 }
 </script>
+<div style="position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:20;background:#000;color:#ff0;padding:2px 8px;pointer-events:none">v5</div>
 </body>
 </html>
