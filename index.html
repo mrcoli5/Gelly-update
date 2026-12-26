@@ -208,7 +208,7 @@ body{padding-bottom:60px}
   <b>Bloques</b><div><button data-part="floor" data-c="slategray">Piedra</button><button data-part="floor" data-c="#8b5a2b">Tierra</button><button data-part="floor" data-c="#5ec8e5">Hielo</button><button data-part="floor" data-c="#d4a017">Oro</button></div>
 </div>
 <button id="secret">🐱</button>
-<div id="egg" hidden><figure><img id="gato" src="gato.gif" alt="Gato"><figcaption>¡Encontraste al gato! 🐾</figcaption></figure></div>
+<div id="egg" hidden><figure><img src="gato.gif" alt="Gato"><figcaption>¡Encontraste al gato! 🐾</figcaption></figure></div>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -221,14 +221,6 @@ body{padding-bottom:60px}
     }
     requestAnimationFrame(count);
   });
-
-  // Si no está gato.gif prueba Gato.gif, y si tampoco, pone un emoji
-  const img = $('gato');
-  img.onerror = () => {
-    img.onerror = () => { img.outerHTML = '<div style="font-size:150px">🐈</div>'; };
-    img.src = 'Gato.gif';
-  };
-  img.src = 'gato.gif?v=2';
 
   // Maullido del gato
   let ac;
@@ -252,6 +244,176 @@ body{padding-bottom:60px}
   $('secret').onclick = e => { $('egg').hidden = false; meow(); e.currentTarget.blur(); };
   $('egg').onclick = () => $('egg').hidden = true;
 })();
+</script>
+<!-- MENÚ PRINCIPAL -->
+<style>
+#menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vmin;overflow:hidden}
+#menu[hidden]{display:none}
+#menu>svg,#menu>img{object-fit:cover;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#menu h1{margin:0;font:bold 28vmin cursive;color:#e8392f;-webkit-text-stroke:.8vmin #fff;text-shadow:0 1.5vmin 0 #8d1d17}
+.row{display:flex;flex-direction:column;gap:4vmin}
+#menu .px{width:56vmin;padding:4vmin 0;font:900 7vmin monospace;letter-spacing:.8vmin;text-shadow:0 .6vmin 0 #0007;border:4px solid #1c1c2e;border-radius:4vmin;box-shadow:inset 0 .8vmin 0 #fff6,inset 0 -1.6vmin 0 #0004,0 1vmin 0 #0005}
+#menu .px:active{transform:translateY(1vmin)}
+#play{background:#22b455}
+#mSkins{background:#1e6bff}
+#home{border-radius:50%;background:#e8392f;border:2px solid #fff;padding:0}
+#home{position:fixed;top:6px;right:54px;z-index:5;width:40px;height:40px;font-size:18px;border-width:2px}
+#skins{z-index:10}
+@media (orientation:landscape) and (max-height:600px){
+  body{padding:0}
+  canvas{width:min(100%,166vh)}
+  #pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none}
+  #pad button{pointer-events:auto;opacity:.75}
+  [data-k=jump]{margin-left:auto}
+  #fps{top:4px;bottom:auto;left:45%}
+  #skinBtn{top:6px;bottom:auto;left:auto;right:100px}
+  #skins{top:56px;bottom:auto}
+}
+</style>
+<div id="menu">
+  <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1c62d6"/><stop offset=".7" stop-color="#bfe0ff"/></linearGradient></defs>
+    <rect width="400" height="400" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="110" cy="90" rx="55" ry="16"/><ellipse cx="135" cy="80" rx="30" ry="18"/><ellipse cx="310" cy="140" rx="60" ry="14"/></g>
+    <path d="M0 270 Q120 200 250 270 T400 250 V400 H0Z" fill="#4e9a26"/>
+    <path d="M0 330 Q150 220 400 310 V400 H0Z" fill="#76c32f"/>
+  </svg>
+  <img src="fondo.jpg" alt="" onerror="this.remove()">
+  <h1>𝒢𝑒𝓁𝓁𝓎</h1>
+  <div class="row">
+    <button class="px" id="play">JUEGO</button>
+    <button class="px" id="mSkins">SKINS</button>
+  </div>
+</div>
+<button id="home">☰</button>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('play').onclick = () => { $('menu').hidden = true; $('skins').hidden = true; load(); startMusic(); };
+  $('mSkins').onclick = () => $('skinBtn').click();
+  $('home').onclick = e => { $('menu').hidden = false; e.currentTarget.blur(); };
+}
+</script>
+<!-- MEJORAS -->
+<style>
+#home{top:auto;bottom:8px;right:8px;width:48px;height:48px;border-radius:12px}
+#pad button,#skinBtn{border:3px solid #1c1c2e;box-shadow:inset 0 3px 0 #fff5,inset 0 -5px 0 #0005}
+#pad button:active,#skinBtn:active{transform:translateY(3px)}
+[data-k]{background:#1e6bff}
+[data-k=jump]{background:#22b455}
+#reset{background:#ff6a1f}
+#skinBtn{background:#d415d4}
+#skins{border:3px solid #fff;box-shadow:0 6px 20px #000a}
+#menu{animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+@media (orientation:landscape) and (max-height:600px){
+  #home{top:6px;bottom:auto;left:6px;right:auto}
+}
+</style>
+<script>
+{
+  // Estrellas animadas dentro del juego (o dibujadas si falta el archivo)
+  cv.style.background = "url('estrellas.webp') 0 0 / 25% auto";
+  const s = new Image();
+  s.onerror = () => cv.style.background =
+    'radial-gradient(#fff 1px,transparent 2px) 0 0/47px 53px, radial-gradient(#fff8 1px,transparent 2px) 19px 23px/31px 37px, #08080f';
+  s.src = 'estrellas.webp';
+  const rect = box;
+  box = (color, x, y, w, h) => {
+    if (color === '#1e1e28') g.clearRect(x, y, w, h);
+    else rect(color, x, y, w, h);
+  };
+
+  // Gato emoji si falta gato.gif
+  const img = document.querySelector('#egg img');
+  const emoji = () => img.outerHTML = '<div style="font-size:150px">🐈</div>';
+  if (img.complete && !img.naturalWidth) emoji(); else img.onerror = emoji;
+}
+</script>
+<!-- MULTIJUGADOR ONLINE -->
+<style>
+#net{position:fixed;inset:0;z-index:11;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#net[hidden]{display:none}
+#net input{font:22px monospace;padding:12px;width:230px;border-radius:10px;border:3px solid #fff;text-align:center;user-select:text;-webkit-user-select:text}
+#menu #mNet{background:#ff6a1f}
+</style>
+<div id="net" hidden>
+  <input id="nick" placeholder="Tu nick" maxlength="12">
+  <input id="room" placeholder="Código de sala" maxlength="12">
+  <button id="join">ENTRAR</button>
+  <button id="closeNet">VOLVER</button>
+  <div id="state"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const b = document.createElement('button');
+  b.className = 'px'; b.id = 'mNet'; b.textContent = 'ONLINE';
+  document.querySelector('#menu .row').append(b);
+  b.onclick = () => $('net').hidden = false;
+  $('closeNet').onclick = () => $('net').hidden = true;
+  // que al escribir no se mueva el juego
+  ['nick', 'room'].forEach(id => $(id).onkeydown = e => e.stopPropagation());
+
+  let peer, host, others = {}, conns = [], nick = '';
+  const me = () => ({n:nick, x:p.x, y:p.y, c:skin.body, t:Date.now()});
+  const say = m => $('state').textContent = m;
+  const start = () => { $('net').hidden = true; $('menu').hidden = true; load(); };
+
+  function join(code) {
+    const id = 'gelly-sala-' + code;
+    peer = new Peer(id);                 // el primero en entrar crea la sala
+    peer.on('open', start);
+    peer.on('connection', c => {
+      conns.push(c);
+      c.on('data', d => others[c.peer] = {...d, t:Date.now()});
+      c.on('close', () => { delete others[c.peer]; conns = conns.filter(x => x !== c); });
+    });
+    peer.on('error', e => {
+      if (e.type !== 'unavailable-id') return say('No se pudo conectar: ' + e.type);
+      peer = new Peer();                 // la sala ya existe: unirse
+      peer.on('open', () => {
+        host = peer.connect(id);
+        host.on('open', start);
+        host.on('data', all => { delete all[peer.id]; others = all; });
+        host.on('close', () => { others = {}; say('El creador salió. Vuelve a entrar.'); $('net').hidden = false; });
+      });
+      peer.on('error', e => say('No se pudo conectar: ' + e.type));
+    });
+  }
+
+  $('join').onclick = () => {
+    nick = $('nick').value.trim();
+    const code = $('room').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!nick || !code) return say('Escribe tu nick y un código');
+    if (peer) peer.destroy();
+    host = null; others = {}; conns = [];
+    say('Conectando...'); join(code);
+  };
+
+  setInterval(() => {
+    if (!peer) return;
+    if (host) { if (host.open) host.send(me()); return; }
+    for (const k in others) if (Date.now() - others[k].t > 5000) delete others[k];
+    const all = {...others, [peer.id]: me()};
+    conns.forEach(c => c.open && c.send(all));
+  }, 50);
+
+  // dibujar a los demás y los nicks
+  const base = draw;
+  draw = () => {
+    base();
+    g.save(); g.textAlign = 'center'; g.font = 'bold 14px monospace';
+    for (const o of Object.values(others)) {
+      box(o.c === 'rainbow' ? `hsl(${performance.now()/8 % 360},90%,60%)` : o.c, o.x, o.y, 34, 34);
+      box('#111', o.x+9, o.y+13, 5, 7); box('#111', o.x+22, o.y+13, 5, 7);
+      g.fillStyle = '#fff'; g.fillText(String(o.n).slice(0, 12), o.x+17, o.y-6);
+    }
+    if (peer && nick) { g.fillStyle = '#ff0'; g.fillText(nick, p.x+17, p.y-12); }
+    g.restore();
+  };
+}
 </script>
 </body>
 </html>
